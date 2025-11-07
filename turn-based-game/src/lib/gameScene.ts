@@ -344,37 +344,32 @@ export class GameScene {
 
   }
 
-  private async makeMovementRequest(direction: 'up' | 'down' | 'left' | 'right'): Promise<void> {
+private async makeMovementRequest(direction: 'up' | 'down' | 'left' | 'right'): Promise<void> {
     if (this.isGameWon) return; // Prevent movement after victory
 
     let agentToMove = this.activeAgent;
-    if (!this.agentPositions[this.activeAgent] ||
-      !this.serverAgentPositions[this.activeAgent] ||
-      (this.agentPositions[this.activeAgent] &&
-        this.serverAgentPositions[this.activeAgent] &&
-        this.agentPositions[this.activeAgent].x === this.serverAgentPositions[this.activeAgent].x &&
-        this.agentPositions[this.activeAgent].y === this.serverAgentPositions[this.activeAgent].y &&
-        this.activeAgent > 0)) {
-      for (let i = this.activeAgent - 1; i >= 0; i--) {
-        if (this.agentPositions[i] && this.serverAgentPositions[i]) {
-          agentToMove = i;
-          break;
+    // Only fall back to other agents if the current active agent doesn't exist
+    if (!this.agentPositions[this.activeAgent] || !this.serverAgentPositions[this.activeAgent]) {
+        for (let i = this.activeAgent - 1; i >= 0; i--) {
+            if (this.agentPositions[i] && this.serverAgentPositions[i]) {
+                agentToMove = i;
+                break;
+            }
         }
-      }
     }
 
     try {
-      const response = await fetch('/api/character/multi-move', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          direction: direction,
-          steps: 1,
-          agentIndex: agentToMove
-        })
-      });
+        const response = await fetch('/api/character/multi-move', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                direction: direction,
+                steps: 1,
+                agentIndex: agentToMove
+            })
+        });
 
       const result = await response.json();
 
