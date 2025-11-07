@@ -286,6 +286,13 @@ export class GameScene {
             ease: 'Power2'
           });
         }
+      } else if (newPosition && !oldPosition) {
+        this.agentPositions[i] = { ...newPosition };
+        if (this.agentSprites[i]) {
+          const newX = offsetX + newPosition.x * this.tileSize + this.tileSize / 2;
+          const newY = offsetY + newPosition.y * this.tileSize + this.tileSize / 2;
+          this.agentSprites[i].setPosition(newX, newY);
+        }
       }
     }
 
@@ -340,6 +347,22 @@ export class GameScene {
   private async makeMovementRequest(direction: 'up' | 'down' | 'left' | 'right'): Promise<void> {
     if (this.isGameWon) return; // Prevent movement after victory
 
+    let agentToMove = this.activeAgent;
+    if (!this.agentPositions[this.activeAgent] ||
+      !this.serverAgentPositions[this.activeAgent] ||
+      (this.agentPositions[this.activeAgent] &&
+        this.serverAgentPositions[this.activeAgent] &&
+        this.agentPositions[this.activeAgent].x === this.serverAgentPositions[this.activeAgent].x &&
+        this.agentPositions[this.activeAgent].y === this.serverAgentPositions[this.activeAgent].y &&
+        this.activeAgent > 0)) {
+      for (let i = this.activeAgent - 1; i >= 0; i--) {
+        if (this.agentPositions[i] && this.serverAgentPositions[i]) {
+          agentToMove = i;
+          break;
+        }
+      }
+    }
+
     try {
       const response = await fetch('/api/character/multi-move', {
         method: 'POST',
@@ -349,7 +372,7 @@ export class GameScene {
         body: JSON.stringify({
           direction: direction,
           steps: 1,
-          agentIndex: this.activeAgent
+          agentIndex: agentToMove
         })
       });
 

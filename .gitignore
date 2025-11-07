@@ -187,3 +187,8 @@ cython_debug/
 .env.development.local
 .env.test.local
 .env.production.local
+.idea/.gitignore
+.idea/modules.xml
+.idea/vcs.xml
+.idea/webinar-agents.iml
+.idea/inspectionProfiles/Project_Default.xml
